@@ -18,9 +18,9 @@ Scripts installed from these links update automatically when a new version is pu
 | [YouTube Cleaner Stable](#youtube-cleaner-stable) | YouTube | 3.3.1 | [Install][yt-cleaner] |
 | [SponsorBlock + Ad Skipper Enhanced](#sponsorblock--ad-skipper-enhanced) | YouTube | 2.2.0 | [Install][sponsorblock] |
 | [Reddit 503 Auto Refresh](#reddit-503-auto-refresh) | Reddit | 3 | [Install][reddit-503] |
-| [Pegasus DL Firmware Filter](#pegasus-dl-firmware-filter) | Pegasus DL (PS5), Pegasus Catalog | 1.3.0 | [Install][pegasus] |
-| [Amazon Links](#amazon-links) | Amazon | 2.0 | [Install][amazon] |
-| [GitHub Active Forks](#github-active-forks) | GitHub | 2.1.0 | [Install][active-forks] |
+| [Pegasus DL Firmware Filter](#pegasus-dl-firmware-filter) | Pegasus DL (PS5), Pegasus Catalog | 1.4.0 | [Install][pegasus] |
+| [Amazon Links](#amazon-links) | Amazon | 2.1 | [Install][amazon] |
+| [GitHub Active Forks](#github-active-forks) | GitHub | 2.1.1 | [Install][active-forks] |
 
 ### Social media
 
@@ -51,7 +51,7 @@ Skips YouTube sponsor segments (via [SponsorBlock](https://sponsor.ajay.app/)) a
 
 #### Pegasus DL Firmware Filter
 
-For the [Pegasus DL](https://github.com/pegasus-ps5/pegasus-dl) PS5 store and the [Pegasus Catalog](https://pegasus-catalog.fly.dev/) site:
+For the [Pegasus DL](https://github.com/pegasus-ps5/pegasus-dl) PS5 store and the [Pegasus Catalog](https://pegasus-dl.dev/) site:
 
 - "I'm on N.xx" console firmware picker, grouped by jailbreak range, that shows only packages that should work on your firmware
 - Firmware sort, plus a "FW N.xx+" badge on every card
@@ -66,7 +66,6 @@ Thanks to the [pegasus-ps5/pegasus-dl](https://github.com/pegasus-ps5/pegasus-dl
 
 - Direct link to the Amazon product page
 - eBay search by product title
-- ThePriceGeek search by the first 10 words of the title
 - Hover the price to see the minimum eBay price that makes a $2 profit when dropshipping with Prime
 
 [Install][amazon] · [Source](Shopping%20Stuff/Amazon%20Links.user.js)

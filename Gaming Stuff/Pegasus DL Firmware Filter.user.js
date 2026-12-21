@@ -3,10 +3,10 @@
 // @namespace   klept0
 // @author      klept0
 // @license     MIT
-// @description Adds a console firmware picker and firmware sort to the Pegasus DL (github.com/pegasus-ps5/pegasus-dl) store and to pegasus-catalog.fly.dev, shows each package's minimum firmware on its card, and adds a "Send to PS5" button on the catalog site that opens the package in your PS5's Pegasus DL. Also adds the PS4 FPKG Collection catalog (github.com/M3hmetSa1t/pegasus-ps4-collection-catalog) to the catalog site.
+// @description Adds a console firmware picker and firmware sort to the Pegasus DL (github.com/pegasus-ps5/pegasus-dl) store and to pegasus-dl.dev, shows each package's minimum firmware on its card, and adds a "Send to PS5" button on the catalog site that opens the package in your PS5's Pegasus DL. Also adds the PS4 FPKG Collection catalog (github.com/M3hmetSa1t/pegasus-ps4-collection-catalog) to the catalog site.
 // @include     /^https?:\/\/[^/]+:6970\/.*$/
-// @match       https://pegasus-catalog.fly.dev/*
-// @version     1.3.0
+// @match       https://pegasus-dl.dev/*
+// @version     1.4.0
 // @grant       none
 // @inject-into page
 // @run-at      document-start
@@ -305,16 +305,16 @@
   }
 
   // ---------------------------------------------------------------------------
-  // pegasus-catalog.fly.dev
+  // pegasus-dl.dev
   // ---------------------------------------------------------------------------
 
   // The catalog site is a React app that pages packages from the server
-  // (/api/catalogs/<slug>/packages?query=&page=N, 48 per page) into an
-  // infinite list. While a firmware filter or sort is set, page requests are
+  // (/api/catalogs/<slug>/packages?query=&page=N, or /api/packages for its
+  // "All sources" view, 48 per page) into an infinite list. While a firmware filter or sort is set, page requests are
   // answered from the full catalog (fetched once and cached briefly), filtered
   // and sorted, so the app's own paging, search and infinite scroll keep
   // working over the whole catalog.
-  // Catalogs that are not on pegasus-catalog.fly.dev but are published as a
+  // Catalogs that are not on pegasus-dl.dev but are published as a
   // Pegasus DL catalog JSON. They are added to the site's catalog list and
   // served from their JSON, so they browse, search and copy like the others.
   const EXTRA_CATALOGS = [
@@ -329,6 +329,9 @@
   function initCatalogSite() {
     const PAGE_PATH = /^\/api\/catalogs\/([^/]+)\/packages$/;
     const CATALOGS_PATH = '/api/catalogs';
+    // The "All sources" view: every catalog on the site, then the extras.
+    const ALL_PATH = '/api/packages';
+    const ALL_SLUG = '';
     const COPIES_PATH = /^\/api\/catalogs\/([^/]+)\/copies$/;
     const PAGE_SIZE = 48;
     const EXTRA_TTL_MS = 10 * 60000;
@@ -360,6 +363,9 @@
       if (copies && extraCatalog(decodeURIComponent(copies[1]))) {
         // The site counts copies on its server; extra catalogs have no counter.
         return Promise.resolve(jsonResponse({ copyCount24h: 0 }));
+      }
+      if (method === 'GET' && url.pathname === ALL_PATH) {
+        return servePage(ALL_SLUG, url).catch(() => nativeFetch(input, init));
       }
       const match = method === 'GET' && PAGE_PATH.exec(url.pathname);
       if (!match) return nativeFetch(input, init);
@@ -419,7 +425,8 @@
           packages: (Array.isArray(data.packages) ? data.packages : []).map((pkg, index) => ({
             ...pkg,
             id: base + index,
-            catalogSlug: catalog.slug
+            catalogSlug: catalog.slug,
+            catalogName: catalog.name
           }))
         };
       })();
@@ -435,6 +442,16 @@
         const response = await nativeFetch(url.href);
         if (response.ok) {
           const data = await response.clone().json();
+          if (slug === ALL_SLUG) {
+            // The extras follow the site's own last package.
+            const extras = await allExtras(query);
+            const size = data.pageSize || PAGE_SIZE;
+            const start = (page - 1) * size - data.total;
+            const packages = [...data.packages, ...extras.slice(Math.max(0, start), Math.max(0, start + size))];
+            const total = data.total + extras.length;
+            record(slug, query, page, packages, total);
+            return jsonResponse({ ...data, total, packages });
+          }
           record(slug, query, page, data.packages || [], data.total);
         }
         return response;
@@ -457,21 +474,27 @@
       return promise;
     }
 
+    // Same matching as a plain text search: title or title ID contains it.
+    async function searchExtra(catalog, query) {
+      const needle = query.trim().toLowerCase();
+      const { packages } = await loadExtra(catalog);
+      return needle
+        ? packages.filter((pkg) => `${pkg.title || ''} ${pkg.titleId || ''}`.toLowerCase().includes(needle))
+        : packages;
+    }
+
+    // Matches from every extra catalog. One that fails to load is left out.
+    async function allExtras(query) {
+      const lists = await Promise.all(EXTRA_CATALOGS.map((catalog) => searchExtra(catalog, query).catch(() => [])));
+      return lists.flat();
+    }
+
     async function loadFullList(slug, query) {
       const extra = extraCatalog(slug);
-      if (extra) {
-        // Same matching as a plain text search: title or title ID contains it.
-        const needle = query.trim().toLowerCase();
-        const { packages } = await loadExtra(extra);
-        return {
-          pageSize: PAGE_SIZE,
-          packages: needle
-            ? packages.filter((pkg) => `${pkg.title || ''} ${pkg.titleId || ''}`.toLowerCase().includes(needle))
-            : packages
-        };
-      }
+      if (extra) return { pageSize: PAGE_SIZE, packages: await searchExtra(extra, query) };
+      const path = slug === ALL_SLUG ? ALL_PATH : `/api/catalogs/${encodeURIComponent(slug)}/packages`;
       const fetchPage = async (page) => {
-        const url = `/api/catalogs/${encodeURIComponent(slug)}/packages?query=${encodeURIComponent(query)}&page=${page}`;
+        const url = `${path}?query=${encodeURIComponent(query)}&page=${page}`;
         const response = await nativeFetch(url);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         return response.json();
@@ -488,7 +511,8 @@
         }
       };
       await Promise.all(Array.from({ length: FETCH_CONCURRENCY }, worker));
-      return { pageSize, packages: pages.flat() };
+      const extras = slug === ALL_SLUG ? await allExtras(query) : [];
+      return { pageSize, packages: [...pages.flat(), ...extras] };
     }
 
     function record(slug, query, page, packages, total) {
@@ -600,8 +624,10 @@
         }
         return;
       }
+      // In "All sources" the catalog is only known from the package itself.
+      const slug = pkg.catalogSlug || view.slug;
       const request = {
-        catalog: sourceUrls.get(view.slug) || `${location.origin}/catalogs/${view.slug}.json`,
+        catalog: sourceUrls.get(slug) || `${location.origin}/catalogs/${slug}.json`,
         titleId: pkg.titleId || '',
         title: pkg.title || ''
       };
@@ -698,7 +724,7 @@
     else document.addEventListener('DOMContentLoaded', start, { once: true });
   }
 
-  if (location.hostname === 'pegasus-catalog.fly.dev') {
+  if (location.hostname === 'pegasus-dl.dev') {
     // Runs at document-start so fetch is wrapped before the app's first request.
     initCatalogSite();
   } else if (document.readyState === 'loading') {

@@ -1,11 +1,11 @@
 // ==UserScript==
 // @name        Amazon Links
 // @namespace   https://greasyfork.org/users/115271
-// @description Adds a clean direct product link, eBay search by title, and ThePriceGeek search by the first 10 words of the title to Amazon product pages. Hover over the price to see the minimum eBay price to profit $2 by dropshipping with Prime.
+// @description Adds a clean direct product link and an eBay search by title to Amazon product pages. Hover over the price to see the minimum eBay price to profit $2 by dropshipping with Prime.
 // @include     https://www.amazon.*/*
 // @include     https://smile.amazon.*/*
 // @run-at      document-end
-// @version     2.0
+// @version     2.1
 // @grant       none
 // @homepageURL https://github.com/klept0/Useful_Userscripts
 // @downloadURL https://raw.githubusercontent.com/klept0/Useful_Userscripts/master/Shopping%20Stuff/Amazon%20Links.user.js
@@ -18,7 +18,6 @@
  *    parameters, for sharing: https://www.amazon.[TLD]/dp/[ASIN]
  * 2. The product on eBay: Buy It Now, free shipping, lowest price first,
  *    starting at the Amazon price.
- * 3. The product on ThePriceGeek, searched by the first ten words of the title.
  **/
 
 (function () {
@@ -91,11 +90,6 @@
       href: `https://www.ebay.com/sch/i.html?${ebayParams}`,
       color: '#039',
       icon: 'https://i.imgur.com/1TYirv3.png'
-    },
-    {
-      text: 'ThePriceGeek',
-      href: `https://www.thepricegeek.com/results/${encodeURIComponent(title.split(/\s+/).slice(0, 10).join(' '))}/?country=us`,
-      color: '#106bcc'
     }
   ];
 

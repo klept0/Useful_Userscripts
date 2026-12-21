@@ -4,7 +4,7 @@
 // @description Adds an "Active Forks" button to GitHub repository pages that lists the repo's forks by stars and recent activity, right on the page, to find a maintained fork of an abandoned project.
 // @match       https://github.com/*
 // @run-at      document-end
-// @version     2.1.0
+// @version     2.1.1
 // @grant       GM_registerMenuCommand
 // @grant       GM_xmlhttpRequest
 // @grant       GM_getValue
@@ -560,7 +560,8 @@
   document.addEventListener('turbo:render', addButton);
 
   // The header can render late or be re-rendered by GitHub; re-add on DOM
-  // changes. addButton returns early once the button exists.
+  // changes. addButton returns early once the button exists. Watches <html>,
+  // not <body>: Turbo swaps in a new <body> on back/forward navigation.
   const observer = new MutationObserver(addButton);
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
 })();

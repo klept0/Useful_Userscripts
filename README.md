@@ -15,7 +15,7 @@ Scripts installed from these links update automatically when a new version is pu
 
 | Script | Site | Version | |
 |--------|------|---------|---|
-| [YouTube Cleaner Stable](#youtube-cleaner-stable) | YouTube | 3.3.0 | [Install][yt-cleaner] |
+| [YouTube Cleaner Stable](#youtube-cleaner-stable) | YouTube | 3.3.1 | [Install][yt-cleaner] |
 | [SponsorBlock + Ad Skipper Enhanced](#sponsorblock--ad-skipper-enhanced) | YouTube | 2.2.0 | [Install][sponsorblock] |
 | [Reddit 503 Auto Refresh](#reddit-503-auto-refresh) | Reddit | 3 | [Install][reddit-503] |
 | [Pegasus DL Firmware Filter](#pegasus-dl-firmware-filter) | Pegasus DL (PS5), Pegasus Catalog | 1.3.0 | [Install][pegasus] |

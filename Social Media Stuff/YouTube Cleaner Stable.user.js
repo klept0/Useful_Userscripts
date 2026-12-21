@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         YouTube Cleaner Stable
 // @namespace    http://tampermonkey.net/
-// @version      3.3.0
+// @version      3.3.1
 // @description  Stable YouTube cleanup: responsive grid (up to 5 per row by default), clamped titles, Shorts blocker, sidebar cleanup, menu toggles, and new-video highlighting.
 // @author       Dean / enhanced
 // @match        https://www.youtube.com/*
@@ -109,6 +109,34 @@
         });
     }
 
+    // Sidebar links, matched by URL where possible so they work in any language.
+    const EXPLORE_LINKS = [
+        'a[title="Shopping"]',
+        'a[href="/feed/storefront"]',
+        'a[href="/channel/UC-9-kyTW8ZkZNDHQJ6FgpwQ"]', // Music
+        'a[href="/channel/UC4R8DWoMoI7CAwX8_LjQHig"]', // Live
+        'a[href="/gaming"]',
+        'a[href="/podcasts"]',
+        'a[href="/playables"]'
+    ].join(', ');
+
+    const MORE_FROM_YOUTUBE_LINKS = [
+        'a[href="/premium"]',
+        'a[href^="https://tv.youtube.com"]',
+        'a[href^="https://music.youtube.com"]',
+        'a[href^="https://www.youtubekids.com"]',
+        'a[href^="https://studio.youtube.com"]',
+        'a[href="/labs"]'
+    ].join(', ');
+
+    const PERSONAL_LINKS = [
+        'a[href="/"]',
+        'a[href="/feed/subscriptions"]',
+        'a[href="/feed/you"]',
+        'a[href="/feed/history"]',
+        'a[href^="/@"]'
+    ].join(', ');
+
     const css = `
         ytd-rich-grid-renderer {
             --ytd-rich-grid-items-per-row: ${CFG.videosPerRow} !important;
@@ -186,23 +214,32 @@
         ytd-guide-entry-renderer:has(a[title="Shorts"]),
         ytd-mini-guide-entry-renderer:has(a[title="Shorts"]),
         ytd-guide-entry-renderer:has(a[href="/shorts"]),
-        ytd-mini-guide-entry-renderer:has(a[href="/shorts"]) {
+        ytd-mini-guide-entry-renderer:has(a[href^="/shorts"]) {
             display: none !important;
         }
         ` : ''}
 
+        /* YouTube may put the whole sidebar in one section, with Explore and
+           More from YouTube sharing a collapsible "More" group. So hide
+           individual entries, and only hide a section when it holds nothing
+           personal (Home, Subscriptions, You, channels) and no links that
+           belong to the other toggle. */
         ${CFG.hideExploreSidebar ? `
-        ytd-guide-section-renderer:has(a[title="Shopping"]),
-        ytd-guide-section-renderer:has(a[title="Music"]),
-        ytd-guide-section-renderer:has(a[title="Movies & TV"]) {
+        ytd-guide-section-renderer:has(${EXPLORE_LINKS}):not(:has(${PERSONAL_LINKS}, ${MORE_FROM_YOUTUBE_LINKS})),
+        ytd-guide-entry-renderer:has(${EXPLORE_LINKS}) {
             display: none !important;
         }
         ` : ''}
 
         ${CFG.hideMoreFromYouTubeSidebar ? `
-        ytd-guide-section-renderer:has(a[title="YouTube TV"]),
-        ytd-guide-section-renderer:has(a[title="YouTube Music"]),
-        ytd-guide-section-renderer:has(a[title="YouTube Kids"]) {
+        ytd-guide-section-renderer:has(${MORE_FROM_YOUTUBE_LINKS}):not(:has(${PERSONAL_LINKS}, ${EXPLORE_LINKS})),
+        ytd-guide-entry-renderer:has(${MORE_FROM_YOUTUBE_LINKS}) {
+            display: none !important;
+        }
+        ` : ''}
+
+        ${CFG.hideExploreSidebar && CFG.hideMoreFromYouTubeSidebar ? `
+        ytd-guide-collapsible-section-entry-renderer:has(${MORE_FROM_YOUTUBE_LINKS}):not(:has(${PERSONAL_LINKS})) {
             display: none !important;
         }
         ` : ''}
